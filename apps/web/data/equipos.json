@@ -1,0 +1,12 @@
+[
+  {
+    "id": "0e9ed65a-1740-43fa-98f1-bc90b5be9fd3",
+    "nombre": "Alpha",
+    "heroeIds": [
+      1,
+      2
+    ],
+    "ownerId": "demo",
+    "actualizadoEn": "2026-12-05T01:30:05.683Z"
+  }
+]
