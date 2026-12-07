@@ -46,7 +46,11 @@ export function Planificador({
   const resumen = resumirEquipo(equipo);
   const plazas = [0, 1, 2, 3].map((i) => equipo[i] ?? null);
 
+  const presupuestoMax = mision.presupuesto;
   const visibles = useMemo(() => {
+    const costeActual = heroes
+      .filter((h) => ids.includes(h.id))
+      .reduce((total, h) => total + h.coste, 0);
     const q = texto.trim().toLocaleLowerCase("es");
     let lista = heroes.filter((h) => {
       const okTexto =
@@ -55,7 +59,7 @@ export function Planificador({
         (h.poder ?? "").toLocaleLowerCase("es").includes(q);
       const okRol = rol === "Todos" || h.rol === rol;
       const okPresupuesto =
-        !soloPresupuesto || resumen.coste + h.coste <= mision.presupuesto;
+        !soloPresupuesto || costeActual + h.coste <= presupuestoMax;
       return okTexto && okRol && (ids.includes(h.id) || okPresupuesto);
     });
 
@@ -69,7 +73,7 @@ export function Planificador({
       return a.nombre.localeCompare(b.nombre, "es");
     });
     return lista;
-  }, [heroes, texto, rol, orden, soloPresupuesto, resumen.coste, mision.presupuesto, ids]);
+  }, [heroes, texto, rol, orden, soloPresupuesto, presupuestoMax, ids]);
 
   const rolesOk = mision.rolesRequeridos.every((r) =>
     resumen.roles.includes(r),
