@@ -1,0 +1,16 @@
+import React from "react";
+
+export function rutaHeroe(id: number): string {
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new Error("id de héroe inválido");
+  }
+  return `/heroes/${id}`;
+}
+
+export function EnlaceHeroe({
+  heroe,
+}: {
+  heroe: { id: number; nombre: string };
+}) {
+  return <a href={rutaHeroe(heroe.id)}>{heroe.nombre}</a>;
+}
