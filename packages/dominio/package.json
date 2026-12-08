@@ -1,0 +1,8 @@
+{
+  "name": "@nexo/dominio",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}
