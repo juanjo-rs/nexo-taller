@@ -1971,29 +1971,59 @@ aside#equipo .primario:disabled {
 }
 
 .acceso-visual {
+  position: relative;
   min-height: 420px;
   padding: 40px 36px;
   display: flex;
   flex-direction: column;
   justify-content: end;
   gap: 10px;
+  background-color: #0a1416;
+  background-size: cover;
+  background-position: center 45%;
+  color: #f4f7f6;
+  isolation: isolate;
+}
+
+.acceso-visual::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
   background:
-    linear-gradient(0deg, rgb(8 18 20 / 92%), rgb(12 28 30 / 35%)),
-    center 45% / cover;
-  color: var(--color-texto);
+    linear-gradient(
+      0deg,
+      rgb(4 10 12 / 94%) 0%,
+      rgb(6 14 16 / 82%) 42%,
+      rgb(8 18 20 / 45%) 100%
+    );
+}
+
+.acceso-visual > * {
+  position: relative;
+  z-index: 1;
+}
+
+.acceso-visual .kicker {
+  color: #9fd9c8;
+  text-shadow: 0 1px 10px rgb(0 0 0 / 80%);
 }
 
 .acceso-visual h1 {
   margin: 0;
   font-size: clamp(2rem, 4vw, 2.8rem);
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 85%);
 }
 
 .acceso-visual p:not(.kicker) {
   margin: 0;
   max-width: 28rem;
-  color: var(--color-texto-suave);
+  color: #e8f2ef;
   line-height: 1.7;
   font-size: 14px;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 80%);
 }
 
 .acceso-formulario {
