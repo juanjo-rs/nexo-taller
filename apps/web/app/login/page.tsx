@@ -26,7 +26,8 @@ export default function LoginPage() {
           <h2>Entrar a la red</h2>
           <p className="acceso-ayuda">
             Cuentas lab: <code>operador-a</code>, <code>operador-b</code>,{" "}
-            <code>coordinador</code> · clave <code>nexo</code>
+            <code>coordinador</code>, <code>juanjo-rs</code> · clave{" "}
+            <code>nexo</code>
           </p>
 
           <form
