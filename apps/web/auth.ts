@@ -1,13 +1,15 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { USUARIOS } from "@/lib/usuarios";
 import type { Rol } from "@/lib/usuarios";
+import { iniciarSesion } from "@/lib/autenticacion";
 
 declare module "next-auth" {
   interface User {
     rol?: Rol;
+    token?: string;
   }
   interface Session {
+    token: string;
     user: {
       id: string;
       name?: string | null;
@@ -22,46 +24,52 @@ declare module "@auth/core/jwt" {
   interface JWT {
     id?: string;
     rol?: Rol;
+    tokenApi?: string;
   }
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Credentials({
-      name: "NEXO lab",
+      name: "NEXO API",
       credentials: {
         usuario: { label: "Usuario", type: "text" },
         clave: { label: "Clave", type: "password" },
       },
-      authorize(credentials) {
-        const usuario = String(credentials?.usuario ?? "");
+      async authorize(credentials) {
+        const usuario = String(credentials?.usuario ?? "").trim();
         const clave = String(credentials?.clave ?? "");
-        const hallado = USUARIOS.find(
-          (u) => u.id === usuario && u.clave === clave
-        );
-        if (!hallado) return null;
-        return {
-          id: hallado.id,
-          name: hallado.name,
-          rol: hallado.rol,
-        };
+        try {
+          const sesion = await iniciarSesion({ usuario, clave });
+          return {
+            id: String(sesion.usuario.id),
+            name: sesion.usuario.usuario,
+            rol: sesion.usuario.rol,
+            token: sesion.token,
+          };
+        } catch {
+          return null;
+        }
       },
     }),
   ],
-  session: { strategy: "jwt" },
+  // El token de la API dura 8 h; la sesión local no debe durar más.
+  session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   pages: { signIn: "/login" },
   callbacks: {
     jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.rol = user.rol;
+        token.tokenApi = user.token;
       }
       return token;
     },
     session({ session, token }) {
+      session.token = token.tokenApi ?? "";
       if (session.user) {
         session.user.id = String(token.id ?? "");
-        session.user.rol = (token.rol as Rol) ?? "operador";
+        session.user.rol = token.rol ?? "operador";
       }
       return session;
     },

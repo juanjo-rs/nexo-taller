@@ -3,6 +3,7 @@ import { parsearCatalogo } from "@dominio/catalogo";
 import { cargarCatalogoServidor } from "@/lib/catalogoServidor";
 import { MisionesGrid } from "@/components/MisionesGrid";
 import { cargarMisiones } from "@/lib/misiones";
+import { auth } from "@/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +15,10 @@ const GUARDIANES =
   "https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/guardianes.png";
 
 export default async function Inicio() {
+  const session = await auth();
   const [datos, misiones] = await Promise.all([
     cargarCatalogoServidor(api).catch(() => null),
-    cargarMisiones(),
+    cargarMisiones(session?.token),
   ]);
   const totalAgentes = datos ? parsearCatalogo(datos).length : 0;
 

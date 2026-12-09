@@ -1,6 +1,4 @@
-import { promises as fs } from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { listarTodo, pedirApi } from "@/lib/apiNexo";
 
 export type Mision = {
   id: number;
@@ -10,61 +8,52 @@ export type Mision = {
   presupuesto: number;
   objetivo: number;
   rolesRequeridos: string[];
-  publicadaPor?: string;
 };
 
-export type EntradaMision = Omit<Mision, "id">;
+export type Lugar = { id: number; nombre: string };
 
-const api =
-  process.env.NEXT_PUBLIC_API_URL ||
-  "https://frontend-ucaldas-yanethm.fly.dev/api/nexo/v1";
+export type EntradaMision = {
+  nombre: string;
+  lugarId: number;
+  presupuesto: number;
+  objetivo: number;
+  rolesRequeridos: string[];
+};
 
-// Vercel solo permite escribir en /tmp, que se borra entre instancias.
-const carpeta = process.env.VERCEL
-  ? path.join(os.tmpdir(), "nexo")
-  : path.join(process.cwd(), "data");
-const archivo = path.join(carpeta, "misiones.json");
+type MisionApi = Partial<Mision> &
+  Pick<Mision, "id" | "nombre" | "presupuesto" | "objetivo" | "rolesRequeridos">;
 
-// Las misiones locales usan ids altos para no chocar con las de la API.
-const ID_INICIAL = 1000;
+// Las misiones publicadas por coordinación no traen riesgo ni descripción.
+function normalizar(mision: MisionApi): Mision {
+  return {
+    ...mision,
+    riesgo: mision.riesgo ?? "Nueva",
+    descripcion: mision.descripcion ?? "Misión publicada por coordinación.",
+  };
+}
 
-export async function leerMisionesPublicadas(): Promise<Mision[]> {
+/** Sin token: misiones comunes. Con token: también las publicadas por esa cuenta. */
+export async function cargarMisiones(token?: string): Promise<Mision[]> {
   try {
-    const bruto = await fs.readFile(archivo, "utf8");
-    return JSON.parse(bruto) as Mision[];
+    const misiones = await listarTodo<MisionApi>("/misiones", token);
+    return misiones.map(normalizar);
   } catch {
     return [];
   }
 }
 
-export async function guardarMision(entrada: EntradaMision): Promise<Mision> {
-  const actuales = await leerMisionesPublicadas();
-  const id = Math.max(ID_INICIAL - 1, ...actuales.map((m) => m.id)) + 1;
-  const nueva: Mision = { id, ...entrada };
-  await fs.mkdir(carpeta, { recursive: true });
-  await fs.writeFile(
-    archivo,
-    JSON.stringify([...actuales, nueva], null, 2),
-    "utf8",
-  );
-  return nueva;
-}
-
-async function misionesDeApi(): Promise<Mision[]> {
+export async function cargarLugares(): Promise<Lugar[]> {
   try {
-    const res = await fetch(`${api}/misiones`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.results ?? data.misiones ?? []) as Mision[];
+    return await listarTodo<Lugar>("/lugares");
   } catch {
     return [];
   }
 }
 
-export async function cargarMisiones(): Promise<Mision[]> {
-  const [remotas, locales] = await Promise.all([
-    misionesDeApi(),
-    leerMisionesPublicadas(),
-  ]);
-  return [...remotas, ...locales];
+export function publicarMisionApi(token: string, entrada: EntradaMision) {
+  return pedirApi<MisionApi>("/misiones", {
+    method: "POST",
+    body: entrada,
+    token,
+  }).then(normalizar);
 }

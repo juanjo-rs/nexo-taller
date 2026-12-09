@@ -1,15 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sesionDesdeRequest } from "@/lib/sesion";
-import { guardarMision } from "@/lib/misiones";
 
 const esquema = z.object({
   nombre: z.string().min(1),
   presupuesto: z.number().nonnegative(),
-  descripcion: z.string().default("Misión publicada por coordinación."),
-  riesgo: z.string().default("Moderado"),
-  objetivo: z.number().positive().default(200),
-  rolesRequeridos: z.array(z.string()).default([]),
 });
 
 export async function POST(request: Request) {
@@ -38,15 +33,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Validación fallida" }, { status: 400 });
   }
 
-  const mision = await guardarMision({
-    ...parseado.data,
-    publicadaPor: sesion.userId,
-  });
-
   return NextResponse.json(
     {
       ok: true,
-      mision,
+      mision: parseado.data,
       publicadaPor: sesion.userId,
     },
     { status: 201 }

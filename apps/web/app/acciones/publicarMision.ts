@@ -3,25 +3,29 @@
 import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import { z } from "zod";
-import { guardarMision } from "@/lib/misiones";
-
-const ROLES = ["Vanguardia", "Control", "Soporte"] as const;
+import { ErrorApi } from "@/lib/apiNexo";
+import { publicarMisionApi } from "@/lib/misiones";
 
 const esquema = z.object({
-  nombre: z.string().trim().min(1, "El nombre es obligatorio"),
-  descripcion: z.string().trim().min(1, "La descripción es obligatoria"),
-  riesgo: z.enum(["Moderado", "Alto", "Crítico"], {
-    message: "Riesgo inválido",
-  }),
-  presupuesto: z.coerce.number().int().positive("Presupuesto inválido"),
-  objetivo: z.coerce.number().int().positive("Potencia mínima inválida"),
+  nombre: z.string().trim().min(3, "El nombre necesita 3 a 60 caracteres").max(60),
+  lugarId: z.coerce.number().int().positive("Elige un lugar"),
+  presupuesto: z.coerce
+    .number()
+    .int()
+    .min(1, "Presupuesto entre 1 y 1000")
+    .max(1000, "Presupuesto entre 1 y 1000"),
+  objetivo: z.coerce
+    .number()
+    .int()
+    .min(1, "Potencia mínima entre 1 y 400")
+    .max(400, "Potencia mínima entre 1 y 400"),
   rolesRequeridos: z
-    .array(z.enum(ROLES))
+    .array(z.enum(["Vanguardia", "Control", "Soporte"]))
     .min(1, "Elige al menos un rol requerido"),
 });
 
 export type ResultadoPublicar =
-  | { ok: true; id: number; nombre: string; publicadaPor: string }
+  | { ok: true; id: number; nombre: string }
   | { ok: false; mensaje: string };
 
 export async function publicarMision(
@@ -29,17 +33,13 @@ export async function publicarMision(
   formData: FormData,
 ): Promise<ResultadoPublicar> {
   const session = await auth();
-  if (!session?.user?.id) {
+  if (!session?.token) {
     return { ok: false, mensaje: "Necesitas iniciar sesión." };
-  }
-  if (session.user.rol !== "coordinador") {
-    return { ok: false, mensaje: "Solo el coordinador puede publicar misiones." };
   }
 
   const parseado = esquema.safeParse({
     nombre: formData.get("nombre"),
-    descripcion: formData.get("descripcion"),
-    riesgo: formData.get("riesgo"),
+    lugarId: formData.get("lugarId"),
     presupuesto: formData.get("presupuesto"),
     objetivo: formData.get("objetivo"),
     rolesRequeridos: formData.getAll("rolesRequeridos"),
@@ -52,19 +52,20 @@ export async function publicarMision(
   }
 
   try {
-    const mision = await guardarMision({
-      ...parseado.data,
-      publicadaPor: session.user.id,
-    });
+    const mision = await publicarMisionApi(session.token, parseado.data);
     revalidatePath("/");
     revalidatePath("/formacion");
-    return {
-      ok: true,
-      id: mision.id,
-      nombre: mision.nombre,
-      publicadaPor: session.user.id,
-    };
-  } catch {
-    return { ok: false, mensaje: "No se pudo guardar la misión." };
+    return { ok: true, id: mision.id, nombre: mision.nombre };
+  } catch (error) {
+    if (error instanceof ErrorApi) {
+      if (error.status === 403) {
+        return { ok: false, mensaje: "Acceso denegado: tu cuenta no es coordinadora." };
+      }
+      if (error.status === 401) {
+        return { ok: false, mensaje: "Tu sesión expiró. Vuelve a iniciar sesión." };
+      }
+      return { ok: false, mensaje: error.message };
+    }
+    return { ok: false, mensaje: "No se pudo publicar la misión. Reintenta." };
   }
 }

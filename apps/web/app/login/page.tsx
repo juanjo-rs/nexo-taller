@@ -1,10 +1,16 @@
-import { signIn } from "@/auth";
 import Link from "next/link";
+import { iniciarSesion, registrarse } from "@/app/acciones/acceso";
 
 const CIUDAD =
   "https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/ciudad-misiones.png";
 
-export default function LoginPage() {
+type Props = {
+  searchParams: Promise<{ error?: string; usuario?: string }>;
+};
+
+export default async function LoginPage({ searchParams }: Props) {
+  const { error, usuario } = await searchParams;
+
   return (
     <section className="seccion acceso-nexo">
       <div className="acceso-panel">
@@ -25,28 +31,20 @@ export default function LoginPage() {
           <p className="kicker">03 / Autenticación</p>
           <h2>Entrar a la red</h2>
           <p className="acceso-ayuda">
-            Cuentas lab: <code>operador-a</code>, <code>operador-b</code>,{" "}
-            <code>coordinador</code>, <code>juanjo-rs</code> · clave{" "}
-            <code>nexo</code>
+            Usa tu cuenta de la API NEXO. Si no tienes una, escribe un alias y
+            una clave y pulsa <strong>Crear cuenta</strong>: toda cuenta nueva
+            es operadora; el rol coordinador lo habilita la docente.
           </p>
 
-          <form
-            className="formulario-nexo"
-            action={async (formData) => {
-              "use server";
-              await signIn("credentials", {
-                usuario: formData.get("usuario"),
-                clave: formData.get("clave"),
-                redirectTo: "/formacion",
-              });
-            }}
-          >
+          <form className="formulario-nexo">
             <label>
-              Usuario
+              Alias
               <input
                 name="usuario"
-                defaultValue="operador-a"
+                defaultValue={usuario}
                 autoComplete="username"
+                pattern="[a-z0-9_\-]{3,40}"
+                title="3 a 40 caracteres: minúsculas, números, guion y guion bajo"
                 required
               />
             </label>
@@ -55,13 +53,24 @@ export default function LoginPage() {
               <input
                 name="clave"
                 type="password"
-                defaultValue="nexo"
                 autoComplete="current-password"
+                minLength={10}
+                maxLength={128}
                 required
               />
             </label>
-            <button type="submit" className="primario">
+
+            {error && (
+              <p className="mensaje-error" role="alert">
+                {error}
+              </p>
+            )}
+
+            <button type="submit" className="primario" formAction={iniciarSesion}>
               Entrar a la central <span>↗</span>
+            </button>
+            <button type="submit" className="secundario" formAction={registrarse}>
+              Crear cuenta
             </button>
           </form>
 

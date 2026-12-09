@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DM_Sans, Space_Grotesk } from "next/font/google";
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
+import { cerrarSesion } from "@/app/acciones/acceso";
 import { EnlaceSalaMando } from "@/components/EnlaceSalaMando";
 import "./globals.css";
 
@@ -47,13 +48,7 @@ export default async function RootLayout({
               <Link href="/misiones/publicar">Publicar misión</Link>
             )}
             {usuario ? (
-              <form
-                className="nav-sesion"
-                action={async () => {
-                  "use server";
-                  await signOut({ redirectTo: "/" });
-                }}
-              >
+              <form className="nav-sesion" action={cerrarSesion}>
                 <span className="nav-usuario" title={usuario.rol}>
                   {usuario.name || usuario.id}
                 </span>

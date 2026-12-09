@@ -6,10 +6,11 @@ import {
   publicarMision,
   type ResultadoPublicar,
 } from "@/app/acciones/publicarMision";
+import type { Lugar } from "@/lib/misiones";
 
 const ROLES = ["Vanguardia", "Control", "Soporte"];
 
-export function FormularioPublicarMision() {
+export function FormularioPublicarMision({ lugares }: { lugares: Lugar[] }) {
   const [resultado, action, pending] = useActionState<
     ResultadoPublicar | null,
     FormData
@@ -22,23 +23,19 @@ export function FormularioPublicarMision() {
         <input
           name="nombre"
           placeholder="Ej. Vigilancia en el distrito orbital"
+          minLength={3}
+          maxLength={60}
           required
         />
       </label>
       <label>
-        Descripción
-        <input
-          name="descripcion"
-          placeholder="Ej. Protege el corredor mientras evacúan el distrito."
-          required
-        />
-      </label>
-      <label>
-        Riesgo
-        <select name="riesgo" defaultValue="Moderado">
-          <option>Moderado</option>
-          <option>Alto</option>
-          <option>Crítico</option>
+        Lugar
+        <select name="lugarId" defaultValue={lugares[0]?.id} required>
+          {lugares.map((lugar) => (
+            <option key={lugar.id} value={lugar.id}>
+              {lugar.nombre}
+            </option>
+          ))}
         </select>
       </label>
       <label>
@@ -47,6 +44,7 @@ export function FormularioPublicarMision() {
           name="presupuesto"
           type="number"
           min={1}
+          max={1000}
           step={1}
           defaultValue={120}
           required
@@ -58,6 +56,7 @@ export function FormularioPublicarMision() {
           name="objetivo"
           type="number"
           min={1}
+          max={400}
           step={1}
           defaultValue={200}
           required
@@ -89,7 +88,7 @@ export function FormularioPublicarMision() {
       )}
       {resultado?.ok === true && (
         <p className="mensaje-ok" role="status">
-          Misión «{resultado.nombre}» guardada por {resultado.publicadaPor}.{" "}
+          Misión «{resultado.nombre}» publicada en la API.{" "}
           <Link href={`/formacion?id=${resultado.id}`}>Abrir en formación ↗</Link>
         </p>
       )}

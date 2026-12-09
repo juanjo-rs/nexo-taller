@@ -3,6 +3,7 @@ import { Planificador, type MisionPlan } from "@/components/Planificador";
 import { RecordarMision } from "@/components/RecordarMision";
 import { CLAVE_MISION } from "@/lib/misionGuardada";
 import { cargarMisiones } from "@/lib/misiones";
+import { auth } from "@/auth";
 import Link from "next/link";
 import { cookies } from "next/headers";
 
@@ -40,9 +41,10 @@ export default async function FormacionPage({ searchParams }: Props) {
       ? idCookie
       : NaN;
 
+  const session = await auth();
   const [respuesta, misiones] = await Promise.all([
     fetch(`${api}/catalogo`, { cache: "no-store" }),
-    cargarMisiones(),
+    cargarMisiones(session?.token),
   ]);
   if (!respuesta.ok) throw new Error("No se pudo cargar el catálogo");
   const heroes = parsearCatalogo(await respuesta.json());

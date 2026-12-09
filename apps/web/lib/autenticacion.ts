@@ -1,4 +1,4 @@
-const API = "/api/nexo/v2";
+import { API_NEXO as API, type SesionApi, type UsuarioApi } from "@/lib/apiNexo";
 
 export type Credenciales = { usuario: string; clave: string };
 
@@ -21,6 +21,7 @@ async function pedir(
 ): Promise<unknown> {
   const { token, ...rest } = init ?? {};
   const respuesta = await fetch(`${API}${path}`, {
+    cache: "no-store",
     ...rest,
     headers: {
       ...(rest.body ? { "Content-Type": "application/json" } : undefined),
@@ -57,18 +58,18 @@ export async function registrarUsuario(datos: Credenciales) {
   return pedir("/auth/registro", {
     method: "POST",
     body: JSON.stringify(datos),
-  });
+  }) as Promise<SesionApi>;
 }
 
 export async function iniciarSesion(datos: Credenciales) {
   return pedir("/auth/login", {
     method: "POST",
     body: JSON.stringify(datos),
-  });
+  }) as Promise<SesionApi>;
 }
 
 export async function obtenerUsuarioActual(token: string) {
-  return pedir("/auth/me", { token });
+  return pedir("/auth/me", { token }) as Promise<UsuarioApi>;
 }
 
 export async function cerrarSesion(token: string) {

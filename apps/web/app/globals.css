@@ -2090,6 +2090,22 @@ aside#equipo .primario:disabled {
   outline-offset: 1px;
 }
 
+.formulario-nexo .secundario {
+  min-height: 48px;
+  border: 1px solid var(--color-borde-fuerte);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formulario-nexo .secundario:hover {
+  border-color: var(--color-acento);
+  color: var(--color-acento);
+}
+
 .formulario-nexo .roles-requeridos {
   display: flex;
   flex-wrap: wrap;
