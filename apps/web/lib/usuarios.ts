@@ -17,7 +17,7 @@ export const USUARIOS: UsuarioNexo[] = [
     rol: "coordinador",
     clave: "nexo",
   },
-  { id: "juanjo-rs", name: "juanjo-rs", rol: "operador", clave: "nexo" },
+  { id: "juanjo-rs", name: "juanjo-rs", rol: "coordinador", clave: "nexo" },
 ];
 
 export function buscarUsuario(id: string): UsuarioNexo | undefined {
