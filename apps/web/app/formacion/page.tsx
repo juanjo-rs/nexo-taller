@@ -2,6 +2,7 @@ import { parsearCatalogo } from "@dominio/catalogo";
 import { Planificador, type MisionPlan } from "@/components/Planificador";
 import { RecordarMision } from "@/components/RecordarMision";
 import { CLAVE_MISION } from "@/lib/misionGuardada";
+import { cargarMisiones } from "@/lib/misiones";
 import Link from "next/link";
 import { cookies } from "next/headers";
 
@@ -20,17 +21,6 @@ const FALLBACK: MisionPlan = {
   objetivo: 180,
   rolesRequeridos: ["Vanguardia", "Control"],
 };
-
-async function cargarMisiones(): Promise<MisionPlan[]> {
-  try {
-    const res = await fetch(`${api}/misiones`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.results ?? data.misiones ?? []) as MisionPlan[];
-  } catch {
-    return [];
-  }
-}
 
 type Props = {
   searchParams: Promise<{ id?: string }>;

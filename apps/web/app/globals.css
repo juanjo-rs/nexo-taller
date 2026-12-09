@@ -2090,6 +2090,33 @@ aside#equipo .primario:disabled {
   outline-offset: 1px;
 }
 
+.formulario-nexo .roles-requeridos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-borde);
+  border-radius: 8px;
+}
+
+.formulario-nexo .roles-requeridos legend {
+  padding: 0 6px;
+  font-size: 13px;
+  color: var(--color-texto-suave);
+}
+
+.formulario-nexo .roles-requeridos label {
+  flex-direction: row;
+  align-items: center;
+  color: var(--color-texto);
+}
+
+.formulario-nexo .roles-requeridos input {
+  min-height: auto;
+  accent-color: var(--color-acento);
+}
+
 .formulario-nexo .primario {
   margin-top: 8px;
   justify-content: center;

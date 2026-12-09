@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { parsearCatalogo } from "@dominio/catalogo";
 import { cargarCatalogoServidor } from "@/lib/catalogoServidor";
-import { MisionesGrid, type MisionRef } from "@/components/MisionesGrid";
+import { MisionesGrid } from "@/components/MisionesGrid";
+import { cargarMisiones } from "@/lib/misiones";
 
 export const dynamic = "force-dynamic";
 
@@ -11,17 +12,6 @@ const api =
 
 const GUARDIANES =
   "https://frontend-ucaldas-yanethm.fly.dev/imagenes/nexo/guardianes.png";
-
-async function cargarMisiones(): Promise<MisionRef[]> {
-  try {
-    const res = await fetch(`${api}/misiones`, { cache: "no-store" });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.results ?? data.misiones ?? []) as MisionRef[];
-  } catch {
-    return [];
-  }
-}
 
 export default async function Inicio() {
   const [datos, misiones] = await Promise.all([
